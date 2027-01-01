@@ -20,7 +20,7 @@ Optional text that the person asking for a quote adds to explain the situation i
 _Avoid_: Comment, description
 
 **Quote image**:
-The picture the bot sends: the quote, the author name, the context if any, and the author's profile photo in grayscale if they have one.
+The picture the bot sends: the quote, the author name, the context if any, and the author's profile photo in grayscale if they have one. An author who hides their account, or who is a group or channel, appears without a photo.
 _Avoid_: Overlay, result
 
 **Reference image**:

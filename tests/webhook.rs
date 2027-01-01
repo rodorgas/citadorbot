@@ -647,6 +647,21 @@ fn quoting_a_forwarded_message_never_credits_who_forwarded_it() {
 }
 
 #[test]
+fn a_message_sent_in_the_name_of_a_chat_credits_the_chat() {
+    let placeholder = json!({"id": 1087968824, "is_bot": true, "first_name": "Group"});
+    let bot = Bot::start().with_photo_of(&placeholder, photo_jpeg());
+    let sender = group_origin()["sender_chat"].clone();
+    let quoted = text_message(group(), placeholder, "Batatinha");
+    let message = with(
+        text_message(group(), ana(), "/quote"),
+        "reply_to_message",
+        with(quoted, "sender_chat", sender),
+    );
+    let calls = bot.message(message);
+    assert_quote_sent(&calls, GROUP, "Batatinha", "Turma do Bairro", None, None);
+}
+
+#[test]
 fn a_forwarded_message_without_any_author_is_not_quoted() {
     let bot = Bot::start();
     let message = with(

@@ -26,6 +26,9 @@ pub struct Message {
     message_id: i64,
     chat: Chat,
     from: Option<User>,
+    /// The group or channel in whose name the message was sent. `from` is then a
+    /// placeholder.
+    sender_chat: Option<Chat>,
     text: Option<String>,
     #[serde(default)]
     entities: Vec<Entity>,
@@ -89,26 +92,24 @@ impl Message {
 
     /// Who wrote the message. For a forwarded message, this is never who forwarded it.
     fn author(&self) -> Option<Author<'_>> {
-        if !self.is_forwarded() {
-            return self.from.as_ref().map(Author::User);
-        }
-        let (user, hidden_user, chat) = match &self.forward_origin {
-            Some(origin) => (
-                &origin.sender_user,
-                &origin.sender_user_name,
-                origin.sender_chat.as_ref().or(origin.chat.as_ref()),
-            ),
-            None => (
-                &self.forward_from,
-                &self.forward_sender_name,
+        if let Some(origin) = &self.forward_origin {
+            let chat = origin.sender_chat.as_ref().or(origin.chat.as_ref());
+            Author::new(
+                origin.sender_user.as_ref(),
+                origin.sender_user_name.as_deref(),
+                chat,
+            )
+        } else if self.is_forwarded() {
+            Author::new(
+                self.forward_from.as_ref(),
+                self.forward_sender_name.as_deref(),
                 self.forward_from_chat.as_ref(),
-            ),
-        };
-        let title = || chat.and_then(|chat| chat.title.as_deref());
-        user.as_ref()
-            .map(Author::User)
-            .or_else(|| hidden_user.as_deref().map(Author::HiddenUser))
-            .or_else(|| title().map(Author::Chat))
+            )
+        } else if self.sender_chat.is_some() {
+            Author::new(None, None, self.sender_chat.as_ref())
+        } else {
+            Author::new(self.from.as_ref(), None, None)
+        }
     }
 
     fn text(&self) -> Option<&str> {
@@ -163,8 +164,20 @@ impl User {
     }
 }
 
-impl Author<'_> {
-    /// The author name in the format described in GLOSSARY.md.
+impl<'a> Author<'a> {
+    /// The author from the one of these that Telegram gives.
+    fn new(
+        user: Option<&'a User>,
+        hidden_user: Option<&'a str>,
+        chat: Option<&'a Chat>,
+    ) -> Option<Self> {
+        let title = chat.and_then(|chat| chat.title.as_deref());
+        user.map(Author::User)
+            .or(hidden_user.map(Author::HiddenUser))
+            .or(title.map(Author::Chat))
+    }
+
+    /// The author name, as described in GLOSSARY.md.
     fn name(&self) -> String {
         match self {
             Author::User(user) => format_name(&user.full_name()),
@@ -174,6 +187,7 @@ impl Author<'_> {
     }
 }
 
+/// Put the second word of a person's name first, as described in GLOSSARY.md.
 fn format_name(full_name: &str) -> String {
     let mut words = full_name.split(' ');
     match (words.next(), words.next()) {
