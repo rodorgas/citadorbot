@@ -622,16 +622,17 @@ fn quoting_a_forwarded_message_with_a_hidden_author_credits_who_forwarded_it() {
 #[test]
 fn forwarding_a_message_sends_the_quote_image() {
     let bot = Bot::start().with_photo_of(&ana(), photo_jpeg());
-    for (id, kind) in [(PRIVATE_CHAT, "private"), (GROUP, "supergroup")] {
-        assert_quote_sent(
-            &bot.message(forwarded(chat(id, kind), visible_origin(ana()))),
-            id,
-            "Batatinha quando nasce",
-            "SILVA, Ana",
-            None,
-            Some(&photo_jpeg()),
-        );
-    }
+    assert_quote_sent(
+        &bot.message(forwarded(
+            chat(PRIVATE_CHAT, "private"),
+            visible_origin(ana()),
+        )),
+        PRIVATE_CHAT,
+        "Batatinha quando nasce",
+        "SILVA, Ana",
+        None,
+        Some(&photo_jpeg()),
+    );
 }
 
 #[test]
@@ -667,9 +668,18 @@ fn a_forwarded_command_is_quoted_like_any_other_text() {
 }
 
 #[test]
-fn forwarding_in_a_basic_group_is_ignored() {
-    let message = forwarded(chat(-5, "group"), visible_origin(ana()));
-    assert!(Bot::start().message(message).is_empty());
+fn forwarding_in_groups_is_ignored() {
+    let bot = Bot::start();
+    for (id, kind) in [(GROUP, "supergroup"), (-5, "group")] {
+        for origin in [visible_origin(ana()), hidden_origin()] {
+            let message = forwarded(chat(id, kind), origin.clone());
+            assert!(bot.message(message).is_empty());
+
+            let command = text_message(chat(id, kind), bruno(), "/quote");
+            let command = with(command, "forward_origin", origin);
+            assert!(bot.message(command).is_empty());
+        }
+    }
 }
 
 #[test]
@@ -680,10 +690,8 @@ fn forwarding_a_message_with_a_hidden_author_gets_a_hint() {
         "chat": {"id": -100, "type": "channel", "title": "Canal"},
     });
     for origin in [hidden_origin(), from_channel] {
-        for (id, kind) in [(PRIVATE_CHAT, "private"), (-5, "group")] {
-            let calls = bot.message(forwarded(chat(id, kind), origin.clone()));
-            assert_message_sent(&calls, id, QUOTE_HINT);
-        }
+        let calls = bot.message(forwarded(chat(PRIVATE_CHAT, "private"), origin));
+        assert_message_sent(&calls, PRIVATE_CHAT, QUOTE_HINT);
     }
 }
 
