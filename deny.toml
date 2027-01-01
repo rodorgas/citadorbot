@@ -1,0 +1,11 @@
+# The policy for dependencies, checked by `cargo deny check`.
+
+[graph]
+targets = ["x86_64-unknown-linux-gnu"]
+
+[advisories]
+yanked = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
