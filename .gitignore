@@ -1,6 +1,8 @@
 venv
 *.jpg
+!/tests/**/*.jpg
 .env
 __pycache__
 .vscode
 
+/target

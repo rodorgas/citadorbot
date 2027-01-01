@@ -1,0 +1,295 @@
+//! Decides how to answer a message.
+
+use std::fmt;
+use std::io::Cursor;
+
+use image::codecs::jpeg::JpegEncoder;
+use image::{GrayImage, ImageFormat, ImageReader, Limits, RgbImage};
+use serde::Deserialize;
+
+use crate::render::{Quote, RenderError, render};
+use crate::telegram::{self, Destination, Session};
+
+const USAGE: &str = "Olá! Responda a uma mensagem com /quote para transformá-la em uma imagem. \
+    Se quiser, escreva um contexto depois do comando: /quote no churrasco de domingo";
+const QUOTE_HINT: &str = "Use /quote em resposta a uma mensagem.";
+const NO_TEXT: &str = "Essa mensagem não tem texto para citar.";
+
+/// The longest text of a Telegram message.
+const MAX_TEXT_LENGTH: usize = 4096;
+const MAX_PHOTO_SIDE: u32 = 2560;
+const MAX_PHOTO_MEMORY: u64 = 32 * 1024 * 1024;
+const JPEG_QUALITY: u8 = 75;
+
+#[derive(Deserialize)]
+pub struct Message {
+    message_id: i64,
+    chat: Chat,
+    from: Option<User>,
+    text: Option<String>,
+    #[serde(default)]
+    entities: Vec<Entity>,
+    reply_to_message: Option<Box<Message>>,
+    forward_origin: Option<ForwardOrigin>,
+    /// What older versions of the Bot API send instead of `forward_origin`.
+    forward_from: Option<User>,
+    forward_date: Option<i64>,
+    /// Set on the message that opens a forum topic.
+    forum_topic_created: Option<serde::de::IgnoredAny>,
+}
+
+#[derive(Deserialize)]
+struct Chat {
+    id: i64,
+    #[serde(rename = "type")]
+    kind: String,
+}
+
+#[derive(Deserialize)]
+struct User {
+    id: i64,
+    first_name: String,
+    last_name: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Entity {
+    #[serde(rename = "type")]
+    kind: String,
+    offset: usize,
+    length: usize,
+}
+
+#[derive(Deserialize)]
+struct ForwardOrigin {
+    /// Absent when the author hides their account, or when the author is a chat.
+    sender_user: Option<User>,
+}
+
+impl Message {
+    fn is_forwarded(&self) -> bool {
+        self.forward_origin.is_some() || self.forward_from.is_some() || self.forward_date.is_some()
+    }
+
+    /// The original author of a forwarded message, if visible.
+    fn forwarded_author(&self) -> Option<&User> {
+        self.forward_origin
+            .as_ref()
+            .and_then(|origin| origin.sender_user.as_ref())
+            .or(self.forward_from.as_ref())
+    }
+
+    fn text(&self) -> Option<&str> {
+        self.text.as_deref().filter(|text| !text.is_empty())
+    }
+
+    /// The command at the start of the message, in lowercase, if it is meant for this bot.
+    fn command(&self, username: &str) -> Option<String> {
+        let entity = self.entities.first()?;
+        if entity.kind != "bot_command" || entity.offset != 0 {
+            return None;
+        }
+        // Commands are ASCII, so the length in UTF-16 is also the length in bytes.
+        let command = self.text()?.get(1..entity.length)?;
+        let name = match command.split_once('@') {
+            Some((name, addressee)) if addressee.eq_ignore_ascii_case(username) => name,
+            Some(_) => return None,
+            None => command,
+        };
+        Some(name.to_ascii_lowercase())
+    }
+
+    /// The message that this one replies to.
+    fn replied_message(&self) -> Option<&Message> {
+        // In a forum, messages that are not replies point to the start of their topic.
+        self.reply_to_message
+            .as_deref()
+            .filter(|message| message.forum_topic_created.is_none())
+    }
+
+    /// Everything after the first space.
+    fn context(&self) -> Option<&str> {
+        let (_, context) = self.text()?.split_once(' ')?;
+        (!context.trim().is_empty()).then_some(context)
+    }
+
+    /// In groups the bot answers as a reply, so that people see what it answers.
+    fn answer_to(&self) -> Destination {
+        Destination {
+            chat_id: self.chat.id,
+            reply_to: (self.chat.kind != "private").then_some(self.message_id),
+        }
+    }
+}
+
+impl User {
+    /// The author name in the format described in GLOSSARY.md.
+    fn author_name(&self) -> String {
+        let mut full_name = self.first_name.clone();
+        if let Some(last_name) = self.last_name.as_deref().filter(|name| !name.is_empty()) {
+            full_name.push(' ');
+            full_name.push_str(last_name);
+        }
+        let mut words = full_name.split(' ');
+        match (words.next(), words.next()) {
+            (Some(first), Some(second)) => format!("{}, {first}", second.to_uppercase()),
+            _ => full_name,
+        }
+    }
+}
+
+/// What the bot did with a message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    Ignored,
+    UsageSent,
+    HintSent,
+    NoTextNoticeSent,
+    QuoteSent,
+}
+
+impl Outcome {
+    pub fn name(self) -> &'static str {
+        match self {
+            Outcome::Ignored => "ignored",
+            Outcome::UsageSent => "usage_sent",
+            Outcome::HintSent => "hint_sent",
+            Outcome::NoTextNoticeSent => "no_text_notice_sent",
+            Outcome::QuoteSent => "quote_sent",
+        }
+    }
+}
+
+pub fn answer(message: &Message, username: &str, telegram: &Session) -> Result<Outcome, Error> {
+    let to = message.answer_to();
+
+    if message.is_forwarded()
+        && let Some(author) = message.forwarded_author()
+    {
+        return match message.text() {
+            Some(text) if message.chat.kind != "group" => {
+                send_quote(telegram, to, text, author, None)
+            }
+            _ => Ok(Outcome::Ignored),
+        };
+    }
+
+    match message.command(username).as_deref() {
+        Some("start") => {
+            telegram.send_message(to, USAGE)?;
+            Ok(Outcome::UsageSent)
+        }
+        Some("quote") => {
+            let Some(quoted) = message.replied_message() else {
+                telegram.send_message(to, QUOTE_HINT)?;
+                return Ok(Outcome::HintSent);
+            };
+            let Some(text) = quoted.text() else {
+                telegram.send_message(to, NO_TEXT)?;
+                return Ok(Outcome::NoTextNoticeSent);
+            };
+            let author = quoted
+                .forwarded_author()
+                .or(quoted.from.as_ref())
+                .ok_or(Error::NoAuthor)?;
+            send_quote(telegram, to, text, author, message.context())
+        }
+        _ if message.is_forwarded() && message.text().is_some() => {
+            telegram.send_message(to, QUOTE_HINT)?;
+            Ok(Outcome::HintSent)
+        }
+        _ => Ok(Outcome::Ignored),
+    }
+}
+
+fn send_quote(
+    telegram: &Session,
+    to: Destination,
+    text: &str,
+    author: &User,
+    context: Option<&str>,
+) -> Result<Outcome, Error> {
+    let author_name = author.author_name();
+    for text in [text, &author_name, context.unwrap_or_default()] {
+        if text.chars().count() > MAX_TEXT_LENGTH {
+            return Err(Error::TextTooLong);
+        }
+    }
+
+    let photo = profile_photo(telegram, author)?;
+    let image = render(&Quote {
+        text,
+        author: &author_name,
+        context,
+        photo: photo.as_ref(),
+    })?;
+    drop(photo);
+    telegram.send_photo(to, &encode_jpeg(&image)?)?;
+    Ok(Outcome::QuoteSent)
+}
+
+fn profile_photo(telegram: &Session, user: &User) -> Result<Option<RgbImage>, Error> {
+    let sizes = telegram.profile_photo(user.id)?;
+    let largest = sizes
+        .iter()
+        .max_by_key(|size| u64::from(size.width) * u64::from(size.height));
+    let Some(largest) = largest else {
+        return Ok(None);
+    };
+    let file = telegram.download(&largest.file_id)?;
+
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_PHOTO_SIDE);
+    limits.max_image_height = Some(MAX_PHOTO_SIDE);
+    limits.max_alloc = Some(MAX_PHOTO_MEMORY);
+    let mut reader = ImageReader::with_format(Cursor::new(file), ImageFormat::Jpeg);
+    reader.limits(limits);
+    let photo = reader.decode().map_err(|_| Error::InvalidPhoto)?;
+    Ok(Some(photo.into_rgb8()))
+}
+
+pub fn encode_jpeg(image: &GrayImage) -> Result<Vec<u8>, Error> {
+    let mut jpeg = Vec::new();
+    JpegEncoder::new_with_quality(&mut jpeg, JPEG_QUALITY)
+        .encode_image(image)
+        .map_err(|_| Error::Encoding)?;
+    Ok(jpeg)
+}
+
+/// Why a message could not be answered. It is safe to log.
+#[derive(Debug)]
+pub enum Error {
+    Telegram(telegram::Error),
+    Render(RenderError),
+    InvalidPhoto,
+    Encoding,
+    NoAuthor,
+    TextTooLong,
+}
+
+impl From<telegram::Error> for Error {
+    fn from(error: telegram::Error) -> Self {
+        Error::Telegram(error)
+    }
+}
+
+impl From<RenderError> for Error {
+    fn from(error: RenderError) -> Self {
+        Error::Render(error)
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::Telegram(error) => write!(f, "{error}"),
+            Error::Render(error) => write!(f, "{error}"),
+            Error::InvalidPhoto => write!(f, "the profile photo is invalid or too large"),
+            Error::Encoding => write!(f, "could not encode the image"),
+            Error::NoAuthor => write!(f, "the quoted message has no author"),
+            Error::TextTooLong => write!(f, "the text is too long"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}

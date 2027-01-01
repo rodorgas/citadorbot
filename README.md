@@ -15,5 +15,6 @@ See it in action:
 
 ## Development
 
-Please check the [CONTRIBUTING](CONTRIBUTING.md) document.
+Please check the [CONTRIBUTING](CONTRIBUTING.md) document. To put the bot
+live, see the [deployment guide](docs/deployment.md).
 

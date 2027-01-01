@@ -1,0 +1,320 @@
+{
+  "generated_with": {
+    "renderer_commit": "a2d18a631d17f15740321328810ba232e59c1e38",
+    "composer_commit": "d855dc06b8c6387ca1b7f632913d849933f6d120",
+    "python": "3.8.20",
+    "pillow": "8.3.2",
+    "freetype": "2.11.0",
+    "layout": "basic"
+  },
+  "cases": [
+    {
+      "name": "short",
+      "quote": "Bom dia, grupo!",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "one-character",
+      "quote": "É",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "wrap-at-29",
+      "quote": "Este texto tem só vinte e s",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "wrap-at-30",
+      "quote": "Este texto cabe em uma linha",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "wrap-at-31",
+      "quote": "Este texto não cabe em 1 lin.",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "several-lines",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo.",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "line-breaks",
+      "quote": "Batatinha quando nasce\nespalha a rama pelo chão\nMenininha",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "line-break-in-long-text",
+      "quote": "Primeira linha\nNão é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. \nÚltima linha",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "blank-lines",
+      "quote": "Um\n\nDois\n\n\nTrês",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "surrounding-blank-space",
+      "quote": "\n  Texto com espaços  \n",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "tabs",
+      "quote": "um\tdois\ttrês\n\tquatro\tcinco e mais algumas palavras",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "carriage-returns",
+      "quote": "um\r\ndois\r\ntrês",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "repeated-spaces",
+      "quote": "muitos      espaços      no      meio      do texto",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "no-break-spaces",
+      "quote": "vale R$ 10,00 cada um   desses pacotes de arroz",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "long-word",
+      "quote": "Pneumoultramicroscopicossilicovulcanoconiótico é uma palavra",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "very-long-word",
+      "quote": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "long-url",
+      "quote": "veja https://example.com/um-caminho/bem-comprido?com=parametros&e=mais",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "hyphens",
+      "quote": "O guarda-chuva do vice-presidente é um bem-te-vi pós-moderno",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "long-hyphenated-word",
+      "quote": "disse-me-disse-que-te-disse-que-lhe-disse-assim",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "dashes",
+      "quote": "Ele veio--ou não veio?--e disse: -- nada -b x---y 2020-10-21 a-b",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "accents",
+      "quote": "ÀÁÂÃÇÉÊÍÓÔÕÚÜ àáâãçéêíóôõúü ñ ß ø Å Ž",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "punctuation",
+      "quote": "“Quê?!” — disse… ‘não’; (talvez) [sim] {ok} 50% @você #1 R$ 2,00 *_~`^|\\/<>",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "kerning",
+      "quote": "AVATAR, To. Wa Ty P. LT VA r, f) \"AY\" 11 Yo",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "descenders-over-ascenders",
+      "quote": "gjpqy ÇÇÇ\nÂÊÔ ÀÉÍ\ngjpqyç,;\nÂÊÔ ÀÉÍ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "other-scripts-in-roboto",
+      "quote": "Привет Γειά σου Việt Nam ẤẦ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "missing-glyphs",
+      "quote": "日本 😀 🇧🇷 fim",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "context",
+      "quote": "Bom dia, grupo!",
+      "author": "SILVA, Ana",
+      "context": "depois do café",
+      "photo": "square-640"
+    },
+    {
+      "name": "long-context",
+      "quote": "Bom dia, grupo!",
+      "author": "SILVA, Ana",
+      "context": "quando Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo.",
+      "photo": "square-640"
+    },
+    {
+      "name": "context-with-line-breaks",
+      "quote": "Bom dia, grupo!",
+      "author": "SILVA, Ana",
+      "context": "no grupo\nda família\n\nontem",
+      "photo": "square-640"
+    },
+    {
+      "name": "context-and-several-lines",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo.",
+      "author": "SILVA, Ana",
+      "context": "na reunião de segunda",
+      "photo": "square-640"
+    },
+    {
+      "name": "author-single-word",
+      "quote": "Bom dia, grupo!",
+      "author": "Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "author-long",
+      "quote": "Bom dia, grupo!",
+      "author": "WOLFESCHLEGELSTEINHAUSENBERGERDORFF, Maximiliano",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "author-wider-than-quote",
+      "quote": "Oi",
+      "author": "ALBUQUERQUE, Wanderleia",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "author-empty-second-word",
+      "quote": "Bom dia, grupo!",
+      "author": ", Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "taller-than-photo",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "taller-than-photo-with-context",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": "de novo",
+      "photo": "square-640"
+    },
+    {
+      "name": "photo-small",
+      "quote": "Bom dia, grupo!",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-160"
+    },
+    {
+      "name": "photo-small-long-quote",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-160"
+    },
+    {
+      "name": "photo-portrait",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "portrait-481x640"
+    },
+    {
+      "name": "photo-landscape",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "landscape-1280x719"
+    },
+    {
+      "name": "photo-taller-than-text",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. ",
+      "author": "SILVA, Ana",
+      "context": "ontem",
+      "photo": "tall-900x2000"
+    },
+    {
+      "name": "maximum-length",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    },
+    {
+      "name": "maximum-length-with-context",
+      "quote": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não",
+      "author": "SILVA, Ana",
+      "context": "Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que eu não goste de café, é que o café não gosta de mim; mesmo assim, toda manhã, às sete em ponto, lá vou eu pôr a água no fogo. Não é que",
+      "photo": "square-640"
+    },
+    {
+      "name": "many-short-lines",
+      "quote": "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\na\nb\nc\nd\ne\nf\ng\nh\ni\nj",
+      "author": "SILVA, Ana",
+      "context": null,
+      "photo": "square-640"
+    }
+  ]
+}

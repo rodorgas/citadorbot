@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: CitadorBot, a Telegram bot that turns a message into an image quoting its author
+
+Parameters:
+  TokenParameter:
+    Type: String
+    Default: /citadorbot/token
+    AllowedPattern: ^/[a-zA-Z0-9_.\-/]+$
+    Description: Name of the SSM SecureString parameter with the bot token. This is not the token itself.
+  WebhookSecretParameter:
+    Type: String
+    Default: /citadorbot/webhook-secret
+    AllowedPattern: ^/[a-zA-Z0-9_.\-/]+$
+    Description: Name of the SSM SecureString parameter with the webhook secret. This is not the secret itself.
+  BotUsername:
+    Type: String
+    Default: citadorbot
+    AllowedPattern: ^[a-zA-Z0-9_]+$
+    Description: The bot's username in Telegram, without the @
+
+Resources:
+  Bot:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Answers the updates that Telegram sends to CitadorBot
+      # Built by `cargo lambda build --release --x86-64 --output-format zip`.
+      CodeUri: target/lambda/bootstrap/bootstrap.zip
+      Handler: bootstrap
+      Runtime: provided.al2023
+      Architectures: [x86_64]
+      MemorySize: 128
+      # Longer than UPDATE_BUDGET in src/webhook.rs.
+      Timeout: 30
+      Role: !GetAtt BotRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref BotLogs
+      Environment:
+        Variables:
+          CITADOR_TOKEN_PARAMETER: !Ref TokenParameter
+          CITADOR_WEBHOOK_SECRET_PARAMETER: !Ref WebhookSecretParameter
+          CITADOR_USERNAME: !Ref BotUsername
+      # The URL calls this alias. Every deployment publishes a version and keeps the previous
+      # ones, so to roll back, point the alias to an older version.
+      AutoPublishAlias: live
+      AutoPublishAliasAllProperties: true
+      FunctionUrlConfig:
+        # Telegram can't sign requests for AWS. The bot checks the webhook secret instead.
+        AuthType: NONE
+
+  BotRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-secrets-and-write-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # The key that encrypts SecureString parameters by default (aws/ssm) needs no
+              # permission of its own.
+              - Effect: Allow
+                Action: ssm:GetParameters
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TokenParameter}
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${WebhookSecretParameter}
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt BotLogs.Arn
+
+  BotLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}
+      RetentionInDays: 30
+
+Outputs:
+  WebhookUrl:
+    Description: The URL to register in Telegram with setWebhook
+    Value: !GetAtt BotUrl.FunctionUrl
+  FunctionName:
+    Description: The function's name, to roll back with `aws lambda update-alias`
+    Value: !Ref Bot
+  LogGroup:
+    Description: The log group, to read with `aws logs tail`
+    Value: !Ref BotLogs
