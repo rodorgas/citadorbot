@@ -31,8 +31,10 @@ The bot reads the secrets when an instance of the function starts. To change one
 
 ```sh
 cargo lambda build --locked --release --x86-64 --output-format zip
-sam deploy --stack-name citadorbot --resolve-s3 --capabilities CAPABILITY_IAM
+sam deploy --stack-name citadorbot-rust --resolve-s3 --capabilities CAPABILITY_IAM
 ```
+
+Do not use `citadorbot` as the stack name while the Python bot is still in AWS. That is the name of its stack, and deploying to it would remove the Python bot and the way back to it.
 
 For a bot with another username, such as one for testing, use another stack name and other secrets, and add `--parameter-overrides BotUsername=... TokenParameter=... WebhookSecretParameter=...`.
 
@@ -40,7 +42,7 @@ Then get the names of what was created:
 
 ```sh
 output() {
-    aws cloudformation describe-stacks --stack-name citadorbot \
+    aws cloudformation describe-stacks --stack-name citadorbot-rust \
         --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
 }
 URL=$(output WebhookUrl)
