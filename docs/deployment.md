@@ -129,7 +129,9 @@ END
 | 4,096 characters in 2,048 lines, with a photo | 1.0 to 1.2 s | 17 MB |
 | 4,096 characters with the longest possible context and a photo | 0.6 to 0.9 s | 17 MB |
 
-The cold start includes reading the secrets through TLS. On AWS, add the time that the network takes, one TLS connection to Telegram for each update, and the time that Lambda takes to fetch the package (4.3 MB). Lambda also counts its own runtime in the memory that it reports.
+With emoji, one run in CI gave 0.2 s and 18 MB for a short quote, and 2.7 s and 23 MB for 2,048 emoji of 720 kinds, which is the slowest known case.
+
+The cold start includes reading the secrets through TLS. On AWS, add the time that the network takes, one TLS connection to Telegram for each update, and the time that Lambda takes to fetch the package (5.4 MB). Lambda also counts its own runtime in the memory that it reports.
 
 ## Cost
 

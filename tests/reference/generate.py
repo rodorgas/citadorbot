@@ -112,6 +112,7 @@ def case(name, quote, author=AUTHOR, context=None, photo="square-640"):
     }
 
 
+# No emoji: the Python renderer draws them as boxes, and the Rust one does not.
 CASES = [
     case("short", SHORT),
     case("one-character", "É"),
@@ -139,7 +140,7 @@ CASES = [
     case("kerning", "AVATAR, To. Wa Ty P. LT VA r, f) \"AY\" 11 Yo"),
     case("descenders-over-ascenders", "gjpqy ÇÇÇ\nÂÊÔ ÀÉÍ\ngjpqyç,;\nÂÊÔ ÀÉÍ"),
     case("other-scripts-in-roboto", "Привет Γειά σου Việt Nam ẤẦ"),
-    case("missing-glyphs", "日本 \U0001f600 \U0001f1e7\U0001f1f7 fim"),
+    case("missing-glyphs", "日本 한국 fim"),
     case("context", SHORT, context="depois do café"),
     case("long-context", SHORT, context="quando " + LOREM.strip()),
     case("context-with-line-breaks", SHORT, context="no grupo\nda família\n\nontem"),

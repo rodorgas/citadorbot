@@ -1,7 +1,9 @@
 //! A port of Python 3.8's `textwrap.wrap(text, width, replace_whitespace=False)`.
 //!
-//! Lengths are counted in Unicode code points, as in Python.
+//! Lengths are counted in Unicode code points, as in Python, except that an emoji counts as
+//! two, because it is about as wide as two letters.
 
+use super::emoji::placeholder_glyph;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
 const TAB_SIZE: usize = 8;
@@ -28,7 +30,7 @@ fn expand_tabs(text: &str) -> Vec<char> {
             }
             _ => {
                 expanded.push(c);
-                column += 1;
+                column += columns(&[c]);
             }
         }
     }
@@ -115,16 +117,19 @@ fn wrap_chunks(chunks: Vec<&[char]>, width: usize) -> Vec<String> {
 
         let mut line = Vec::new();
         let mut length = 0;
-        while let Some(chunk) = remaining.pop_if(|chunk| length + chunk.len() <= width) {
-            length += chunk.len();
+        while let Some(chunk) = remaining.pop_if(|chunk| length + columns(chunk) <= width) {
+            length += columns(chunk);
             line.push(chunk);
         }
 
         // Break a word that does not fit in any line.
         if let Some(word) = remaining.last_mut()
-            && word.len() > width
+            && columns(word) > width
         {
-            let (head, tail) = word.split_at(width - length);
+            let fitting = (0..=word.len())
+                .take_while(|&end| length + columns(&word[..end]) <= width)
+                .last();
+            let (head, tail) = word.split_at(fitting.unwrap_or(0));
             line.push(head);
             *word = tail;
         }
@@ -137,6 +142,11 @@ fn wrap_chunks(chunks: Vec<&[char]>, width: usize) -> Vec<String> {
         }
     }
     lines
+}
+
+/// The length of some text, whose emoji are placeholders.
+fn columns(text: &[char]) -> usize {
+    text.len() + text.iter().filter_map(|&c| placeholder_glyph(c)).count()
 }
 
 /// The whitespace that separates words for `textwrap`. It leaves out, for example, the
