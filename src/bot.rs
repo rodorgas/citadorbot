@@ -163,14 +163,17 @@ impl Outcome {
 pub fn answer(message: &Message, username: &str, telegram: &Session) -> Result<Outcome, Error> {
     let to = message.answer_to();
 
+    // In groups people forward messages to each other, not to the bot.
+    if message.is_forwarded() && message.chat.kind != "private" {
+        return Ok(Outcome::Ignored);
+    }
+
     if message.is_forwarded()
         && let Some(author) = message.forwarded_author()
     {
         return match message.text() {
-            Some(text) if message.chat.kind != "group" => {
-                send_quote(telegram, to, text, author, None)
-            }
-            _ => Ok(Outcome::Ignored),
+            Some(text) => send_quote(telegram, to, text, author, None),
+            None => Ok(Outcome::Ignored),
         };
     }
 
