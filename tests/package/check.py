@@ -247,6 +247,8 @@ def main():
     print(f"Package: {PACKAGE.stat().st_size / 1024 / 1024:.1f} MB")
 
     words = "quatro mil caracteres de uma mensagem bem comprida "
+    # As many different emoji as possible, because each one is shaped and drawn once.
+    emoji = "".join(chr(0x1F300 + i % 0x2D0) for i in range(2048))
     messages = {
         "/start, cold": command("/start"),
         "/start, warm": command("/start"),
@@ -254,6 +256,8 @@ def main():
         "4,096 characters": quote((words * 100)[:4096]),
         "4,096 characters, 2,048 lines": quote("a\n" * 2047 + "aa"),
         "4,096 characters, longest context": quote((words * 100)[:4096], (words * 100)[:4089]),
+        "short quote with emoji": quote("Uma frase curta 😀 🇧🇷"),
+        "2,048 emoji, 720 different": quote(emoji),
     }
     with tempfile.TemporaryDirectory() as directory:
         directory = Path(directory)

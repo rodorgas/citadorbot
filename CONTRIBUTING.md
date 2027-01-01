@@ -35,6 +35,18 @@ A failure means that the Rust code is wrong, not the images. See
 [ADR-0001](docs/adr/0001-deployed-renderer-is-the-reference.md). To add a case,
 edit `tests/reference/generate.py` and run it as explained at its top.
 
+## Fonts
+
+Text uses `assets/Roboto-Regular.ttf`, the font of the deployed Python bot. Emoji
+use `assets/NotoEmoji-Regular.ttf`, which is the regular weight of
+[Noto Emoji](https://github.com/google/fonts/tree/b979dba422e445492b0eb9951ac52ee0b4d648c3/ofl/notoemoji)
+(`NotoEmoji[wght].ttf`). To support newer emoji, download it again and run:
+
+    uvx fonttools@4.61.1 varLib.instancer "NotoEmoji[wght].ttf" wght=400 \
+        -o assets/NotoEmoji-Regular.ttf
+
+Its license, in `assets/NotoEmoji-OFL.txt`, must stay with it.
+
 ## Running
 
 The bot is a Lambda function that receives updates from a webhook. To try it
@@ -70,7 +82,7 @@ Then run:
 
     cargo lambda build --locked --release --x86-64 --output-format zip
 
-The package is `target/lambda/bootstrap/bootstrap.zip`, and the font is inside
+The package is `target/lambda/bootstrap/bootstrap.zip`, and the fonts are inside
 its only file. With Docker, you can run it with the limits that it has in AWS,
 against a fake Telegram, and measure its memory and time:
 

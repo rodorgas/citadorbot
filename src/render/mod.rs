@@ -3,6 +3,7 @@
 //! The result must be identical to the one of the original Python renderer, so the code
 //! here follows Pillow closely, including its rounding. See docs/adr/0001.
 
+mod emoji;
 mod resample;
 mod text;
 mod wrap;

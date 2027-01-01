@@ -160,7 +160,8 @@ fn the_longest_quotes_are_drawn_even_without_a_photo() {
     let long = "palavra ".repeat(LONGEST_MESSAGE / 8);
     let one_letter_per_line = "a\n".repeat(LONGEST_MESSAGE / 2);
     let wide_and_tall = format!("{}{}", "W".repeat(30), "\nW".repeat(2033));
-    for text in [&long, &one_letter_per_line, &wide_and_tall] {
+    let emoji = "\u{1f600}".repeat(LONGEST_MESSAGE / 4);
+    for text in [&long, &one_letter_per_line, &wide_and_tall, &emoji] {
         assert_eq!(text.len(), LONGEST_MESSAGE);
         for context in [None, Some(text.as_str())] {
             let image = render(&Quote {
@@ -176,6 +177,54 @@ fn the_longest_quotes_are_drawn_even_without_a_photo() {
     }
 }
 
+/// An image of this text only, with a short author name.
+fn render_text(text: &str) -> GrayImage {
+    render(&Quote {
+        text,
+        author: "I",
+        context: None,
+        photo: None,
+    })
+    .unwrap()
+}
+
+#[test]
+fn emoji_of_several_characters_are_drawn_as_one() {
+    let emoji = [
+        ("face", "😀"),
+        ("heart without a style", "❤"),
+        ("heart with the emoji style", "❤\u{fe0f}"),
+        ("flag", "🇧🇷"),
+        ("flag of a region", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),
+        ("keycap", "1\u{fe0f}\u{20e3}"),
+        ("skin tone", "👍🏽"),
+        ("family", "👨\u{200d}👩\u{200d}👧"),
+        ("profession with a skin tone", "👩🏿\u{200d}🚀"),
+        ("rainbow flag", "🏳\u{fe0f}\u{200d}🌈"),
+    ];
+    let box_size = render_text("日").dimensions();
+    let size = render_text("😀").dimensions();
+    assert_ne!(size, box_size);
+    for (name, text) in emoji {
+        assert_eq!(render_text(text).dimensions(), size, "{name}");
+    }
+    // These characters are also in the font of the text.
+    for (text, emoji) in [("1", "1\u{fe0f}\u{20e3}"), ("©", "©\u{fe0f}")] {
+        assert_ne!(render_text(text).dimensions(), size);
+        assert_eq!(render_text(emoji).dimensions(), size);
+    }
+}
+
+#[test]
+fn emoji_are_wrapped_as_two_letters_and_never_split() {
+    // The quotation marks take a column each, so 14 flags fit in the first line.
+    for (flags, lines) in [(14, 1), (15, 2), (28, 2), (29, 3)] {
+        let quote = render_text(&"🇧🇷".repeat(flags));
+        let same_height = render_text(&vec!["I"; lines].join("\n"));
+        assert_eq!(quote.height(), same_height.height(), "{flags} flags");
+    }
+}
+
 #[test]
 fn empty_and_unusual_text_is_drawn_without_failing() {
     for text in [
@@ -185,7 +234,11 @@ fn empty_and_unusual_text_is_drawn_without_failing() {
         "\u{0}",
         "\u{200b}",
         "\u{1f600}",
+        "\u{100000}",
         "\u{10ffff}",
+        "\u{fe0f}",
+        "\u{200d}",
+        "a\u{fe0f}\u{20e3}",
         "-",
     ] {
         for photo in [None, Some(&RgbImage::new(1, 1))] {

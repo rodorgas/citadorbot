@@ -9,6 +9,7 @@ use std::rc::Rc;
 use freetype::face::LoadFlag;
 use freetype::{Face, Library, RenderMode};
 
+use super::emoji::{EmojiFont, is_placeholder};
 use super::wrap::wrap;
 
 const FONT: &[u8] = include_bytes!("../../assets/Roboto-Regular.ttf");
@@ -41,6 +42,8 @@ pub struct Font {
     ascender: i32,
     line_height: i32,
     glyphs: HashMap<u32, Rc<Glyph>>,
+    emoji: EmojiFont,
+    emoji_glyphs: HashMap<u32, Rc<Glyph>>,
 }
 
 impl Font {
@@ -55,6 +58,8 @@ impl Font {
             ascender,
             line_height: 0,
             glyphs: HashMap::new(),
+            emoji: EmojiFont::new(size)?,
+            emoji_glyphs: HashMap::new(),
         };
         // Pillow takes the line height from the letter A, measured from the ascender.
         let reference = font.layout("A")?;
@@ -62,30 +67,21 @@ impl Font {
         Ok(font)
     }
 
-    fn glyph(&mut self, index: u32) -> Result<Rc<Glyph>, freetype::Error> {
-        if let Some(glyph) = self.glyphs.get(&index) {
-            return Ok(glyph.clone());
+    /// The glyphs of a character, which are several only for some emoji.
+    fn glyphs(&mut self, c: char) -> Result<Vec<Rc<Glyph>>, freetype::Error> {
+        if is_placeholder(c) {
+            let indices = self.emoji.glyphs(c).iter();
+            return indices
+                .map(|&index| {
+                    // The emoji font has no hints, and FreeType would make them up.
+                    let (face, flags) = (&self.emoji.face, LoadFlag::NO_HINTING);
+                    cached_glyph(&mut self.emoji_glyphs, face, index, flags)
+                })
+                .collect();
         }
-        self.face.load_glyph(index, LoadFlag::DEFAULT)?;
-        let slot = self.face.glyph();
-        let advance = slot.metrics().horiAdvance as i32;
-        let bounds = slot
-            .get_glyph()?
-            .get_cbox(freetype::ffi::FT_GLYPH_BBOX_PIXELS);
-        slot.render_glyph(RenderMode::Normal)?;
-        let bitmap = slot.bitmap();
-        let glyph = Rc::new(Glyph {
-            advance,
-            left: slot.bitmap_left(),
-            top: slot.bitmap_top(),
-            width: bitmap.width(),
-            rows: bitmap.rows(),
-            pitch: bitmap.pitch(),
-            bitmap: bitmap.buffer().to_vec(),
-            bounds,
-        });
-        self.glyphs.insert(index, glyph.clone());
-        Ok(glyph)
+        let index = self.face.get_char_index(c as usize).unwrap_or(0);
+        let glyph = cached_glyph(&mut self.glyphs, &self.face, index, LoadFlag::DEFAULT)?;
+        Ok(vec![glyph])
     }
 
     /// Place the glyphs of one line, relative to the top left corner of its text.
@@ -98,8 +94,7 @@ impl Font {
         // places every glyph by its advance alone.
         let mut glyphs = Vec::new();
         for c in line.chars() {
-            let index = self.face.get_char_index(c as usize).unwrap_or(0);
-            glyphs.push(self.glyph(index)?);
+            glyphs.extend(self.glyphs(c)?);
         }
 
         // The size of the text, as in getsize.
@@ -137,6 +132,37 @@ impl Font {
                 .collect(),
         })
     }
+}
+
+fn cached_glyph<Bytes>(
+    cache: &mut HashMap<u32, Rc<Glyph>>,
+    face: &Face<Bytes>,
+    index: u32,
+    flags: LoadFlag,
+) -> Result<Rc<Glyph>, freetype::Error> {
+    if let Some(glyph) = cache.get(&index) {
+        return Ok(glyph.clone());
+    }
+    face.load_glyph(index, flags)?;
+    let slot = face.glyph();
+    let advance = slot.metrics().horiAdvance as i32;
+    let bounds = slot
+        .get_glyph()?
+        .get_cbox(freetype::ffi::FT_GLYPH_BBOX_PIXELS);
+    slot.render_glyph(RenderMode::Normal)?;
+    let bitmap = slot.bitmap();
+    let glyph = Rc::new(Glyph {
+        advance,
+        left: slot.bitmap_left(),
+        top: slot.bitmap_top(),
+        width: bitmap.width(),
+        rows: bitmap.rows(),
+        pitch: bitmap.pitch(),
+        bitmap: bitmap.buffer().to_vec(),
+        bounds,
+    });
+    cache.insert(index, glyph.clone());
+    Ok(glyph)
 }
 
 struct PlacedGlyph {
@@ -211,7 +237,9 @@ pub struct TextBlock {
 impl TextBlock {
     /// Wrap the text and lay it out with padding around it.
     pub fn new(text: &str, font: &mut Font) -> Result<Self, freetype::Error> {
-        let wrapped = wrap(text, WRAP_WIDTH).join("\n");
+        let Font { face, emoji, .. } = &mut *font;
+        let text = emoji.replace(text, |c| face.get_char_index(c as usize).is_some());
+        let wrapped = wrap(&text, WRAP_WIDTH).join("\n");
 
         let mut lines = Vec::new();
         let mut text_width = 0;

@@ -10,5 +10,5 @@ The Rust rewrite must produce the same images as the Python bot, but the deploye
 ## Consequences
 
 - The references must be generated with Pillow's basic text layout. The code asks for Raqm, but the deployed bot has no libraqm and silently falls back to basic layout. A machine that has libraqm would use a different layout.
-- Emoji have no reference, since the deployed bot draws them as boxes. The first Rust version does the same, and emoji support follows as a separate change.
+- Emoji have no reference, since the deployed bot draws them as boxes. The Rust renderer draws them with a monochrome font instead, which suits an image in shades of gray and keeps dark emoji visible on the black background. Text without emoji must still match the references.
 - Cases where the Python bot fails are not compared against it. The Rust tests describe the wanted behaviour instead.
