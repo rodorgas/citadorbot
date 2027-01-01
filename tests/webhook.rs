@@ -586,8 +586,16 @@ fn the_author_name_follows_the_glossary() {
         ("Ana", None, "Ana"),
         ("Ana", Some(""), "Ana"),
         ("Ana", Some("Silva"), "SILVA, Ana"),
-        ("Ana Maria", Some("Silva"), "MARIA, Ana"),
-        ("Ana", Some("Conceição Silva"), "CONCEIÇÃO, Ana"),
+        ("Ana Maria", Some("Silva"), "SILVA, Ana Maria"),
+        ("Ana", Some("Conceição"), "CONCEIÇÃO, Ana"),
+        ("João", Some("da Silva"), "SILVA, João da"),
+        ("João", Some("Silva Júnior"), "SILVA JÚNIOR, João"),
+        ("João Carlos", Some("Silva jr."), "SILVA JR., João Carlos"),
+        ("João", Some("Neto"), "NETO, João"),
+        ("Ana  Maria ", Some(" Silva"), "SILVA, Ana Maria"),
+        ("🌻 Ana", Some("Silva 🌻 (2)"), "SILVA, Ana"),
+        ("Ana", Some("🌻"), "Ana"),
+        ("🌻", Some("✨"), "🌻 ✨"),
     ] {
         let author = json!({"id": 1, "first_name": first_name, "last_name": last_name});
         let message = with(

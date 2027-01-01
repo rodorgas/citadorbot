@@ -187,13 +187,33 @@ impl<'a> Author<'a> {
     }
 }
 
-/// Put the second word of a person's name first, as described in GLOSSARY.md.
+/// Put the surname of a person first, as described in GLOSSARY.md.
 fn format_name(full_name: &str) -> String {
-    let mut words = full_name.split(' ');
-    match (words.next(), words.next()) {
-        (Some(first), Some(second)) => format!("{}, {first}", second.to_uppercase()),
-        _ => full_name.to_owned(),
-    }
+    // People decorate their names with emoji and symbols, which are not surnames.
+    let words: Vec<&str> = full_name
+        .split_whitespace()
+        .filter(|word| word.chars().any(char::is_alphabetic))
+        .collect();
+    let surname_length = match words.as_slice() {
+        [] => return full_name.to_owned(),
+        [name] => return (*name).to_owned(),
+        [_, .., _, last] if is_generational_suffix(last) => 2,
+        _ => 1,
+    };
+    let (given_names, surname) = words.split_at(words.len() - surname_length);
+    format!(
+        "{}, {}",
+        surname.join(" ").to_uppercase(),
+        given_names.join(" ")
+    )
+}
+
+/// Whether a word such as "Júnior" belongs to the surname before it.
+fn is_generational_suffix(word: &str) -> bool {
+    matches!(
+        word.to_lowercase().trim_end_matches('.'),
+        "júnior" | "junior" | "jr" | "filho" | "neto" | "sobrinho"
+    )
 }
 
 /// What the bot did with a message.
