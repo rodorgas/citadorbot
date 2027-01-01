@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Lets GitHub Actions update CitadorBot, from the master branch only
+# Deploy by hand, once, and again when this file changes. Needs the stack of template.yaml.
+#
+#   aws cloudformation deploy --template-file github-access.yaml \
+#       --stack-name citadorbot-github --capabilities CAPABILITY_IAM \
+#       --parameter-overrides ArtifactBucket=the bucket that `sam deploy --resolve-s3` uses
+#
+# Then save in the repository the secrets AWS_DEPLOY_ROLE_ARN (the RoleArn output) and
+# AWS_ARTIFACT_BUCKET (the same bucket).
+#
+# The role updates the bot, but can't change IAM permissions, create functions or read the bot's
+# secrets. Deploy by hand when template.yaml changes something that the role can't.
+
+Parameters:
+  Repository:
+    Type: String
+    Default: rodorgas/citadorbot
+  BotStack:
+    Type: String
+    Default: citadorbot
+  ArtifactBucket:
+    Type: String
+
+Resources:
+  GitHub:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHub
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${Repository}:ref:refs/heads/master
+      Policies:
+        - PolicyName: update-the-bot
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:GetTemplate
+                  - cloudformation:GetTemplateSummary
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${BotStack}/*
+              - Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ArtifactBucket}/${BotStack}/*
+              - Effect: Allow
+                Action:
+                  - lambda:Get*
+                  - lambda:List*
+                  - lambda:PublishVersion
+                  - lambda:UpdateAlias
+                  - lambda:UpdateFunctionCode
+                  - lambda:UpdateFunctionConfiguration
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${BotStack}-Bot-*
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${BotStack}-BotRole-*
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: lambda.amazonaws.com
+              - Effect: Allow
+                Action: iam:GetRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${BotStack}-BotRole-*
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt DeployRole.Arn

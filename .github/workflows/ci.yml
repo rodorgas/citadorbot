@@ -48,6 +48,59 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/pip" install cargo-lambda==1.9.2
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
-      - run: pipx run cfn-lint==1.64.0 template.yaml
+      - run: pipx run cfn-lint==1.64.0 template.yaml github-access.yaml
       - run: cargo lambda build --locked --release --x86-64 --output-format zip
       - run: python3 tests/package/check.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: target/lambda/bootstrap/bootstrap.zip
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [test, dependencies, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    # Never stop a deployment halfway.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      AWS_REGION: us-east-2
+      STACK: citadorbot
+      SAM_CLI_TELEMETRY: 0
+    steps:
+      - uses: actions/checkout@v7
+      # The same file that the package job tested.
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: target/lambda/bootstrap
+      # See github-access.yaml.
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      # The logs of this repository are public, so keep the function's address out of them.
+      - name: Find the function URL
+        run: |
+          url=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+              --query "Stacks[0].Outputs[?OutputKey=='WebhookUrl'].OutputValue" --output text)
+          echo "::add-mask::$url"
+          echo "URL=$url" >> "$GITHUB_ENV"
+      - run: |
+          pipx run --spec aws-sam-cli==1.176.0 sam deploy --stack-name "$STACK" \
+              --region "$AWS_REGION" --s3-bucket "${{ secrets.AWS_ARTIFACT_BUCKET }}" \
+              --s3-prefix "$STACK" --capabilities CAPABILITY_IAM \
+              --no-confirm-changeset --no-fail-on-empty-changeset --no-progressbar
+      - name: Check that the bot starts and refuses requests without the secret
+        run: |
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --retry 3 --data '{}' "$URL")
+          echo "Status: $status"
+          test "$status" = 401
