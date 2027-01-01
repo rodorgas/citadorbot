@@ -177,7 +177,7 @@ fn the_longest_quotes_are_drawn_even_without_a_photo() {
     }
 }
 
-/// An image of this text only, with a short author name.
+/// The quote image of this text only, with a short author name.
 fn render_text(text: &str) -> GrayImage {
     render(&Quote {
         text,
@@ -219,9 +219,37 @@ fn emoji_of_several_characters_are_drawn_as_one() {
 fn emoji_are_wrapped_as_two_letters_and_never_split() {
     // The quotation marks take a column each, so 14 flags fit in the first line.
     for (flags, lines) in [(14, 1), (15, 2), (28, 2), (29, 3)] {
-        let quote = render_text(&"🇧🇷".repeat(flags));
+        let image = render_text(&"🇧🇷".repeat(flags));
         let same_height = render_text(&vec!["I"; lines].join("\n"));
-        assert_eq!(quote.height(), same_height.height(), "{flags} flags");
+        assert_eq!(image.height(), same_height.height(), "{flags} flags");
+    }
+}
+
+#[test]
+fn joined_emoji_are_wrapped_when_they_have_no_glyph_of_their_own() {
+    let widest = render_text(&"W".repeat(LONGEST_MESSAGE)).width();
+    let photo = photo("square-640");
+    for (text, repeated) in [
+        ("😀", "\u{200d}😀"),
+        ("1", "\u{20e3}"),
+        ("👍", "🏽"),
+        ("👨🏽", "\u{200d}👩🏽\u{200d}👧🏽"),
+    ] {
+        // Telegram counts UTF-16 units.
+        let count = (LONGEST_MESSAGE - 4) / repeated.encode_utf16().count();
+        for count in [count, 80] {
+            let text = format!("{text}{}", repeated.repeat(count));
+            let image = render_text(&text);
+            assert_telegram_accepts(&image);
+            assert!(image.width() <= 2 * widest, "{}", image.width());
+            let with_photo = render(&Quote {
+                text: &text,
+                author: "I",
+                context: Some(&text),
+                photo: Some(&photo),
+            });
+            assert_telegram_accepts(&with_photo.unwrap());
+        }
     }
 }
 
@@ -237,6 +265,7 @@ fn empty_and_unusual_text_is_drawn_without_failing() {
         "\u{100000}",
         "\u{10ffff}",
         "\u{fe0f}",
+        " \u{fe0f}",
         "\u{200d}",
         "a\u{fe0f}\u{20e3}",
         "-",

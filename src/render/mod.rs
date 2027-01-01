@@ -1,7 +1,7 @@
 //! Draws quote images.
 //!
 //! The result must be identical to the one of the original Python renderer, so the code
-//! here follows Pillow closely, including its rounding. See docs/adr/0001.
+//! here follows Pillow closely, including its rounding. Only emoji are different. See docs/adr/0001.
 
 mod emoji;
 mod resample;

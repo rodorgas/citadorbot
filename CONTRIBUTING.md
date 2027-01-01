@@ -40,7 +40,8 @@ edit `tests/reference/generate.py` and run it as explained at its top.
 Text uses `assets/Roboto-Regular.ttf`, the font of the deployed Python bot. Emoji
 use `assets/NotoEmoji-Regular.ttf`, which is the regular weight of
 [Noto Emoji](https://github.com/google/fonts/tree/b979dba422e445492b0eb9951ac52ee0b4d648c3/ofl/notoemoji)
-(`NotoEmoji[wght].ttf`). To support newer emoji, download it again and run:
+(`NotoEmoji[wght].ttf`). To support newer emoji, take the
+file from a newer commit, update the link above and run:
 
     uvx fonttools@4.61.1 varLib.instancer "NotoEmoji[wght].ttf" wght=400 \
         -o assets/NotoEmoji-Regular.ttf

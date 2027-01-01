@@ -258,6 +258,7 @@ def main():
         "4,096 characters, longest context": quote((words * 100)[:4096], (words * 100)[:4089]),
         "short quote with emoji": quote("Uma frase curta 😀 🇧🇷"),
         "2,048 emoji, 720 different": quote(emoji),
+        "1,365 emoji joined in one": quote("\u200d".join("😀" * 1365)),
     }
     with tempfile.TemporaryDirectory() as directory:
         directory = Path(directory)

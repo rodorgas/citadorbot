@@ -3,7 +3,7 @@
 //! Lengths are counted in Unicode code points, as in Python, except that an emoji counts as
 //! two, because it is about as wide as two letters.
 
-use super::emoji::is_placeholder;
+use super::emoji::placeholder_glyph;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
 const TAB_SIZE: usize = 8;
@@ -146,7 +146,7 @@ fn wrap_chunks(chunks: Vec<&[char]>, width: usize) -> Vec<String> {
 
 /// The length of some text, whose emoji are placeholders.
 fn columns(text: &[char]) -> usize {
-    text.len() + text.iter().filter(|&&c| is_placeholder(c)).count()
+    text.len() + text.iter().filter_map(|&c| placeholder_glyph(c)).count()
 }
 
 /// The whitespace that separates words for `textwrap`. It leaves out, for example, the
