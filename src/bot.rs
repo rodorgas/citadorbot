@@ -210,8 +210,10 @@ fn format_name(full_name: &str) -> String {
 
 /// Whether a word such as "Júnior" belongs to the surname before it.
 fn is_generational_suffix(word: &str) -> bool {
+    // Leave out dots, emoji next to the word, and accents that are separate characters.
+    let letters: String = word.chars().filter(|c| c.is_alphabetic()).collect();
     matches!(
-        word.to_lowercase().trim_end_matches('.'),
+        letters.to_lowercase().as_str(),
         "júnior" | "junior" | "jr" | "filho" | "neto" | "sobrinho"
     )
 }

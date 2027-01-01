@@ -591,6 +591,12 @@ fn the_author_name_follows_the_glossary() {
         ("João", Some("da Silva"), "SILVA, João da"),
         ("João", Some("Silva Júnior"), "SILVA JÚNIOR, João"),
         ("João Carlos", Some("Silva jr."), "SILVA JR., João Carlos"),
+        ("João", Some("Silva Júnior🌻"), "SILVA JÚNIOR🌻, João"),
+        (
+            "João",
+            Some("Silva Ju\u{301}nior"),
+            "SILVA JU\u{301}NIOR, João",
+        ),
         ("João", Some("Neto"), "NETO, João"),
         ("Ana  Maria ", Some(" Silva"), "SILVA, Ana Maria"),
         ("🌻 Ana", Some("Silva 🌻 (2)"), "SILVA, Ana"),

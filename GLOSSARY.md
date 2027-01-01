@@ -13,7 +13,7 @@ The person who wrote the quoted message, who is not necessarily the person who a
 _Avoid_: User, sender
 
 **Author name**:
-The author's name as shown under the quote: the surname in capitals, a comma, then the rest of the name ("Ana Maria Silva" becomes "SILVA, Ana Maria"). The surname is the last word, together with the one before it when the last is Júnior, Filho, Neto or Sobrinho ("SILVA JÚNIOR, João"). Words without letters, such as emoji, are dropped when the name has other words. A single-word name is shown unchanged, and so is the title of a group or channel.
+The author's name as shown under the quote: the surname in capitals, a comma, then the rest of the name ("Ana Maria Silva" becomes "SILVA, Ana Maria"). The surname is the last word, together with the one before it when the last is Júnior (or Jr.), Filho, Neto or Sobrinho and the name has at least three words ("SILVA JÚNIOR, João", but "NETO, João"). Words without letters, such as emoji, are dropped when the name has other words. A single-word name is shown unchanged, and so is the title of a group or channel.
 
 **Context**:
 Optional text that the person asking for a quote adds to explain the situation in which it was said.
