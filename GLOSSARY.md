@@ -9,11 +9,11 @@ The text of a message, attributed to its author.
 _Avoid_: Caption, phrase
 
 **Author**:
-The person who wrote the quoted message, who is not necessarily the person who asked for the quote or forwarded the message.
+The person who wrote the quoted message, who is not necessarily the person who asked for the quote or forwarded the message. A message written in the name of a group or channel has that chat as its author.
 _Avoid_: User, sender
 
 **Author name**:
-The author's name as shown under the quote: second word in capitals, a comma, then the first word ("Ana Maria Silva" becomes "MARIA, Ana"). Any further words are dropped, and a single-word name is shown unchanged.
+The author's name as shown under the quote: second word in capitals, a comma, then the first word ("Ana Maria Silva" becomes "MARIA, Ana"). Any further words are dropped, and a single-word name is shown unchanged. So is the title of a group or channel.
 
 **Context**:
 Optional text that the person asking for a quote adds to explain the situation in which it was said.
