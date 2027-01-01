@@ -118,16 +118,16 @@ END
 
 ## Measurements
 
-`python3 tests/package/check.py` runs the package in the image of its Lambda runtime, with 128 MB of memory and the 0.072 vCPU that Lambda gives to that size, against fake servers on the same computer. Three runs on a cloud machine gave:
+`python3 tests/package/check.py` runs the package in the image of its Lambda runtime, with 128 MB of memory and the 0.072 vCPU that Lambda gives to that size, against fake servers on the same computer. Four runs on a cloud machine gave:
 
 | | Time | Peak memory of the process |
 | --- | --- | --- |
 | Cold start, answering `/start` | 0.42 to 0.53 s | 12 MB |
 | `/start` after that | under 0.1 s | 12 MB |
-| Short quote with a photo | 0.2 s | 15 MB |
+| Short quote with a photo | 0.2 to 0.3 s | 15 MB |
 | 4,096 characters with a photo | 0.5 to 0.7 s | 15 MB |
 | 4,096 characters in 2,048 lines, with a photo | 1.0 to 1.2 s | 17 MB |
-| 4,096 characters with the longest possible context and a photo | 0.6 to 0.7 s | 17 MB |
+| 4,096 characters with the longest possible context and a photo | 0.6 to 0.9 s | 17 MB |
 
 The cold start includes reading the secrets through TLS. On AWS, add the time that the network takes, one TLS connection to Telegram for each update, and the time that Lambda takes to fetch the package (4.3 MB). Lambda also counts its own runtime in the memory that it reports.
 
