@@ -26,7 +26,7 @@ const GROUP: i64 = -1001;
 const PRIVATE_CHAT: i64 = 77;
 
 /// Everything personal in the test messages. None of it may appear in the log.
-const PERSONAL_DATA: [&str; 7] = [
+const PERSONAL_DATA: [&str; 9] = [
     "Batatinha",
     "churrasco",
     "Ana",
@@ -34,6 +34,8 @@ const PERSONAL_DATA: [&str; 7] = [
     "SILVA",
     "Bruno",
     "fulano",
+    "Turma",
+    "Canal",
 ];
 
 // The fake Telegram server.
@@ -359,7 +361,30 @@ fn hidden_origin() -> Value {
     json!({"type": "hidden_user", "date": 1, "sender_user_name": "Ana Silva"})
 }
 
-/// Bruno forwards a message that Ana wrote.
+fn group_origin() -> Value {
+    json!({
+        "type": "chat", "date": 1,
+        "sender_chat": {"id": -200, "type": "supergroup", "title": "Turma do Bairro"},
+    })
+}
+
+fn channel_origin() -> Value {
+    json!({
+        "type": "channel", "date": 1, "message_id": 5,
+        "chat": {"id": -100, "type": "channel", "title": "Canal de Receitas"},
+    })
+}
+
+/// The origins whose author has no visible account, with the author name for each.
+fn origins_without_account() -> [(Value, &'static str); 3] {
+    [
+        (hidden_origin(), "SILVA, Ana"),
+        (group_origin(), "Turma do Bairro"),
+        (channel_origin(), "Canal de Receitas"),
+    ]
+}
+
+/// Bruno forwards a message that someone else wrote.
 fn forwarded(chat: Value, origin: Value) -> Value {
     with(
         text_message(chat, bruno(), "Batatinha quando nasce"),
@@ -607,14 +632,45 @@ fn quoting_a_forwarded_message_credits_its_original_author() {
 }
 
 #[test]
-fn quoting_a_forwarded_message_with_a_hidden_author_credits_who_forwarded_it() {
+fn quoting_a_forwarded_message_never_credits_who_forwarded_it() {
+    // The photo of who forwarded it must not appear either.
+    let bot = Bot::start().with_photo_of(&bruno(), photo_jpeg());
+    for (origin, author) in origins_without_account() {
+        let message = with(
+            text_message(group(), ana(), "/quote"),
+            "reply_to_message",
+            forwarded(group(), origin),
+        );
+        let calls = bot.message(message);
+        assert_quote_sent(&calls, GROUP, "Batatinha quando nasce", author, None, None);
+    }
+}
+
+#[test]
+fn a_message_sent_in_the_name_of_a_chat_credits_the_chat() {
+    let placeholder = json!({"id": 1087968824, "is_bot": true, "first_name": "Group"});
+    let bot = Bot::start().with_photo_of(&placeholder, photo_jpeg());
+    let sender = group_origin()["sender_chat"].clone();
+    let quoted = text_message(group(), placeholder, "Batatinha");
     let message = with(
         text_message(group(), ana(), "/quote"),
         "reply_to_message",
-        forwarded(group(), hidden_origin()),
+        with(quoted, "sender_chat", sender),
     );
-    let calls = Bot::start().message(message);
-    assert_quote_sent(&calls, GROUP, "Batatinha quando nasce", "Bruno", None, None);
+    let calls = bot.message(message);
+    assert_quote_sent(&calls, GROUP, "Batatinha", "Turma do Bairro", None, None);
+}
+
+#[test]
+fn a_forwarded_message_without_any_author_is_not_quoted() {
+    let bot = Bot::start();
+    let message = with(
+        text_message(group(), ana(), "/quote"),
+        "reply_to_message",
+        forwarded(group(), json!({"type": "something_new", "date": 1})),
+    );
+    assert!(bot.message(message).is_empty());
+    bot.assert_failed("the quoted message has no author");
 }
 
 // Forwarded messages.
@@ -643,9 +699,20 @@ fn forwarding_works_with_the_fields_of_older_api_versions() {
     let calls = bot.message(with(message.clone(), "forward_from", ana()));
     assert_quote_sent(&calls, PRIVATE_CHAT, "Batatinha", "SILVA, Ana", None, None);
 
-    // Without forward_from, the author is hidden.
-    let calls = bot.message(with(message, "forward_sender_name", json!("Ana Silva")));
-    assert_message_sent(&calls, PRIVATE_CHAT, QUOTE_HINT);
+    let hidden = with(message.clone(), "forward_sender_name", json!("Ana Silva"));
+    let calls = bot.message(hidden);
+    assert_quote_sent(&calls, PRIVATE_CHAT, "Batatinha", "SILVA, Ana", None, None);
+
+    let channel = channel_origin()["chat"].clone();
+    let calls = bot.message(with(message, "forward_from_chat", channel));
+    assert_quote_sent(
+        &calls,
+        PRIVATE_CHAT,
+        "Batatinha",
+        "Canal de Receitas",
+        None,
+        None,
+    );
 }
 
 #[test]
@@ -683,15 +750,18 @@ fn forwarding_in_groups_is_ignored() {
 }
 
 #[test]
-fn forwarding_a_message_with_a_hidden_author_gets_a_hint() {
-    let bot = Bot::start();
-    let from_channel = json!({
-        "type": "channel", "date": 1, "message_id": 5,
-        "chat": {"id": -100, "type": "channel", "title": "Canal"},
-    });
-    for origin in [hidden_origin(), from_channel] {
+fn forwarding_a_message_without_a_visible_account_sends_the_quote_image() {
+    let bot = Bot::start().with_photo_of(&bruno(), photo_jpeg());
+    for (origin, author) in origins_without_account() {
         let calls = bot.message(forwarded(chat(PRIVATE_CHAT, "private"), origin));
-        assert_message_sent(&calls, PRIVATE_CHAT, QUOTE_HINT);
+        assert_quote_sent(
+            &calls,
+            PRIVATE_CHAT,
+            "Batatinha quando nasce",
+            author,
+            None,
+            None,
+        );
     }
 }
 

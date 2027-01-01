@@ -26,6 +26,9 @@ pub struct Message {
     message_id: i64,
     chat: Chat,
     from: Option<User>,
+    /// The group or channel in whose name the message was sent. `from` is then a
+    /// placeholder.
+    sender_chat: Option<Chat>,
     text: Option<String>,
     #[serde(default)]
     entities: Vec<Entity>,
@@ -33,6 +36,8 @@ pub struct Message {
     forward_origin: Option<ForwardOrigin>,
     /// What older versions of the Bot API send instead of `forward_origin`.
     forward_from: Option<User>,
+    forward_sender_name: Option<String>,
+    forward_from_chat: Option<Chat>,
     forward_date: Option<i64>,
     /// Set on the message that opens a forum topic.
     forum_topic_created: Option<serde::de::IgnoredAny>,
@@ -43,6 +48,8 @@ struct Chat {
     id: i64,
     #[serde(rename = "type")]
     kind: String,
+    /// Absent in private chats.
+    title: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -62,8 +69,20 @@ struct Entity {
 
 #[derive(Deserialize)]
 struct ForwardOrigin {
-    /// Absent when the author hides their account, or when the author is a chat.
     sender_user: Option<User>,
+    /// The full name of an author who hides their account.
+    sender_user_name: Option<String>,
+    /// The group that an anonymous administrator wrote as.
+    sender_chat: Option<Chat>,
+    /// The channel where the message was posted.
+    chat: Option<Chat>,
+}
+
+/// The author of a message, as far as Telegram shows it.
+enum Author<'a> {
+    User(&'a User),
+    HiddenUser(&'a str),
+    Chat(&'a str),
 }
 
 impl Message {
@@ -71,12 +90,26 @@ impl Message {
         self.forward_origin.is_some() || self.forward_from.is_some() || self.forward_date.is_some()
     }
 
-    /// The original author of a forwarded message, if visible.
-    fn forwarded_author(&self) -> Option<&User> {
-        self.forward_origin
-            .as_ref()
-            .and_then(|origin| origin.sender_user.as_ref())
-            .or(self.forward_from.as_ref())
+    /// Who wrote the message. For a forwarded message, this is never who forwarded it.
+    fn author(&self) -> Option<Author<'_>> {
+        if let Some(origin) = &self.forward_origin {
+            let chat = origin.sender_chat.as_ref().or(origin.chat.as_ref());
+            Author::new(
+                origin.sender_user.as_ref(),
+                origin.sender_user_name.as_deref(),
+                chat,
+            )
+        } else if self.is_forwarded() {
+            Author::new(
+                self.forward_from.as_ref(),
+                self.forward_sender_name.as_deref(),
+                self.forward_from_chat.as_ref(),
+            )
+        } else if self.sender_chat.is_some() {
+            Author::new(None, None, self.sender_chat.as_ref())
+        } else {
+            Author::new(self.from.as_ref(), None, None)
+        }
     }
 
     fn text(&self) -> Option<&str> {
@@ -123,18 +156,43 @@ impl Message {
 }
 
 impl User {
-    /// The author name in the format described in GLOSSARY.md.
-    fn author_name(&self) -> String {
-        let mut full_name = self.first_name.clone();
-        if let Some(last_name) = self.last_name.as_deref().filter(|name| !name.is_empty()) {
-            full_name.push(' ');
-            full_name.push_str(last_name);
+    fn full_name(&self) -> String {
+        match self.last_name.as_deref() {
+            Some(last_name) if !last_name.is_empty() => format!("{} {last_name}", self.first_name),
+            _ => self.first_name.clone(),
         }
-        let mut words = full_name.split(' ');
-        match (words.next(), words.next()) {
-            (Some(first), Some(second)) => format!("{}, {first}", second.to_uppercase()),
-            _ => full_name,
+    }
+}
+
+impl<'a> Author<'a> {
+    /// The author from the one of these that Telegram gives.
+    fn new(
+        user: Option<&'a User>,
+        hidden_user: Option<&'a str>,
+        chat: Option<&'a Chat>,
+    ) -> Option<Self> {
+        let title = chat.and_then(|chat| chat.title.as_deref());
+        user.map(Author::User)
+            .or(hidden_user.map(Author::HiddenUser))
+            .or(title.map(Author::Chat))
+    }
+
+    /// The author name, as described in GLOSSARY.md.
+    fn name(&self) -> String {
+        match self {
+            Author::User(user) => format_name(&user.full_name()),
+            Author::HiddenUser(full_name) => format_name(full_name),
+            Author::Chat(title) => (*title).to_owned(),
         }
+    }
+}
+
+/// Put the second word of a person's name first, as described in GLOSSARY.md.
+fn format_name(full_name: &str) -> String {
+    let mut words = full_name.split(' ');
+    match (words.next(), words.next()) {
+        (Some(first), Some(second)) => format!("{}, {first}", second.to_uppercase()),
+        _ => full_name.to_owned(),
     }
 }
 
@@ -163,16 +221,13 @@ impl Outcome {
 pub fn answer(message: &Message, username: &str, telegram: &Session) -> Result<Outcome, Error> {
     let to = message.answer_to();
 
-    // In groups people forward messages to each other, not to the bot.
-    if message.is_forwarded() && message.chat.kind != "private" {
-        return Ok(Outcome::Ignored);
-    }
-
-    if message.is_forwarded()
-        && let Some(author) = message.forwarded_author()
-    {
+    if message.is_forwarded() {
+        // In groups people forward messages to each other, not to the bot.
+        if message.chat.kind != "private" {
+            return Ok(Outcome::Ignored);
+        }
         return match message.text() {
-            Some(text) => send_quote(telegram, to, text, author, None),
+            Some(text) => send_quote(telegram, to, text, message.author(), None),
             None => Ok(Outcome::Ignored),
         };
     }
@@ -191,15 +246,7 @@ pub fn answer(message: &Message, username: &str, telegram: &Session) -> Result<O
                 telegram.send_message(to, NO_TEXT)?;
                 return Ok(Outcome::NoTextNoticeSent);
             };
-            let author = quoted
-                .forwarded_author()
-                .or(quoted.from.as_ref())
-                .ok_or(Error::NoAuthor)?;
-            send_quote(telegram, to, text, author, message.context())
-        }
-        _ if message.is_forwarded() && message.text().is_some() => {
-            telegram.send_message(to, QUOTE_HINT)?;
-            Ok(Outcome::HintSent)
+            send_quote(telegram, to, text, quoted.author(), message.context())
         }
         _ => Ok(Outcome::Ignored),
     }
@@ -209,17 +256,21 @@ fn send_quote(
     telegram: &Session,
     to: Destination,
     text: &str,
-    author: &User,
+    author: Option<Author>,
     context: Option<&str>,
 ) -> Result<Outcome, Error> {
-    let author_name = author.author_name();
+    let author = author.ok_or(Error::NoAuthor)?;
+    let author_name = author.name();
     for text in [text, &author_name, context.unwrap_or_default()] {
         if text.chars().count() > MAX_TEXT_LENGTH {
             return Err(Error::TextTooLong);
         }
     }
 
-    let photo = profile_photo(telegram, author)?;
+    let photo = match author {
+        Author::User(user) => profile_photo(telegram, user)?,
+        Author::HiddenUser(_) | Author::Chat(_) => None,
+    };
     let image = render(&Quote {
         text,
         author: &author_name,
