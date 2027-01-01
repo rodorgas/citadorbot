@@ -43,7 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: pipx install cargo-lambda==1.9.2
+      # Not pipx: cargo-lambda runs `python3 -m ziglang`, which must find the same environment.
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install cargo-lambda==1.9.2
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
       - run: pipx run cfn-lint==1.64.0 template.yaml
       - run: cargo lambda build --locked --release --x86-64 --output-format zip
       - run: python3 tests/package/check.py

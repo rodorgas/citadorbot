@@ -59,8 +59,15 @@ register its address as in the
 
 ### Building the Lambda package
 
-Install [cargo-lambda](https://www.cargo-lambda.info), for example with
-`pipx install cargo-lambda`, and run:
+Install [cargo-lambda](https://www.cargo-lambda.info) and Zig, which it uses to
+link. The easiest way is in a virtual environment, which has to be active when
+you build:
+
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install cargo-lambda
+
+Then run:
 
     cargo lambda build --locked --release --x86-64 --output-format zip
 
